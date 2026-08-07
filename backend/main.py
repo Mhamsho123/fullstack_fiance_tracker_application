@@ -6,6 +6,7 @@ from routes import routes
 
 app = FastAPI()
 
+print(Base.metadata.tables.keys())
 Base.metadata.create_all(bind=engine)
 
 app.include_router(routes)
