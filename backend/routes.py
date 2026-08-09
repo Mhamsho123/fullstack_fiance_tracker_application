@@ -30,7 +30,7 @@ def update_user(id: int, update: UpdateUser, db: Session = Depends(get_db)):
     user = db.get(Users, id)
     if user is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=404,
             detail=f"User with id {id} not found",
         )
 
@@ -38,7 +38,7 @@ def update_user(id: int, update: UpdateUser, db: Session = Depends(get_db)):
 
     if not update_data:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=404,
             detail="No fields provided to update",
         )
 
@@ -50,3 +50,18 @@ def update_user(id: int, update: UpdateUser, db: Session = Depends(get_db)):
 
     return user
 
+@routes.delete("/users/{id}", response_model=UserResponse)
+def delete_user(id:int, db: Session = Depends(get_db)):
+
+    user = db.get(Users, id)
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"User with id {id} not found",
+        )
+
+    db.delete(user)
+    db.commit()
+
+    return user
