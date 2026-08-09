@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from schema import UserCreate, UserResponse
+from schema import UpdateUser, UserCreate, UserResponse
 from model import Users
 
 from database import get_db
@@ -23,3 +23,30 @@ def create_user(create_user:UserCreate, db:Session=Depends(get_db)):
     db.commit()
     db.refresh(user)
     return user
+
+
+@routes.patch("/users/{id}", response_model=UserResponse)
+def update_user(id: int, update: UpdateUser, db: Session = Depends(get_db)):
+    user = db.get(Users, id)
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"User with id {id} not found",
+        )
+
+    update_data = update.model_dump(exclude_unset=True)
+
+    if not update_data:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No fields provided to update",
+        )
+
+    for field, value in update_data.items():
+        setattr(user, field, value)
+
+    db.commit()
+    db.refresh(user)
+
+    return user
+

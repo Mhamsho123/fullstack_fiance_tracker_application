@@ -12,3 +12,9 @@ class UserResponse(BaseModel):
     email: EmailStr
 
     model_config = ConfigDict(from_attributes=True)
+
+
+
+class UpdateUser(BaseModel):
+    name: str | None = None
+    email: str | None = None
